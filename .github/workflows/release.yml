@@ -1,0 +1,65 @@
+name: XGPT Release
+
+# A tag is the release trigger. Pushing `v0.3.0` publishes the GitHub Release
+# from `Core/docs/RELEASE-NOTES.md`, so the Releases page can never drift from
+# the tree: the same tag is also what `git pull` and the in-app updater see.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish (for example v0.3.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xgpt-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and verify the tag
+        id: tag
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          case "$tag" in v*) ;; *) echo "release tags must look like vX.Y.Z" >&2; exit 1 ;; esac
+          product="$(sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p' Core/xgpt_os/__init__.py | head -1)"
+          if [ "v$product" != "$tag" ]; then
+            echo "tag $tag does not match Core/xgpt_os/__init__.py ($product)" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "product=$product" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          PRODUCT: ${{ steps.tag.outputs.product }}
+        run: |
+          title="XGPT OS $PRODUCT"
+          notes="Core/docs/RELEASE-NOTES.md"
+          if [ -f "$notes" ]; then
+            body=(--notes-file "$notes")
+          else
+            body=(--generate-notes)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$title" "${body[@]}"
+          else
+            gh release create "$TAG" --title "$title" --verify-tag "${body[@]}"
+          fi
+          gh release view "$TAG" --json url,isDraft,tagName --template \
+            'published {{.tagName}} draft={{.isDraft}} {{.url}}{{"\n"}}'

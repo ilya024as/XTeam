@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- versionName is the product version, and the product version lives in
+     Core/xgpt_os/__init__.py (what /api/v1/health reports). The capsule used to
+     carry its own 0.3.4, so the phone's app settings and the dashboard header
+     disagreed about which XGPT was installed. android/verify_apk.sh fails the
+     build when these two drift; versionCode stays a monotonic install counter. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.xgpt.os"
+    android:versionCode="108"
+    android:versionName="0.3.2">
+
+    <!-- The capsule only talks to the local canonical runtime (loopback).
+         No INTERNET-wide usage beyond loopback is required; the WebView
+         targets http://127.0.0.1:41813 exclusively. -->
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Keeps the loopback runtime important while the owner is in another
+         app: without a foreground service Android 12+ kills the forked Python
+         child as a "phantom process" the moment the app becomes cached. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Optional always-on mode only: default installs never start at boot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Lets the capsule ask the official Termux app to run the fixed,
+         non-parameterised `Xgpt start` command when the runtime is down.
+         Requires allow-external-apps=true in ~/.termux/termux.properties. -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+
+    <!-- Android 11+ package visibility: the capsule must be able to see the
+         Termux and Shizuku apps it connects to. Without <queries> the offline
+         card wrongly reports that Shizuku is not installed. -->
+    <queries>
+        <package android:name="com.termux" />
+        <package android:name="com.termux.api" />
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="moe.shizuku.manager" />
+    </queries>
+
+    <application
+        android:name=".XgptApplication"
+        android:allowBackup="false"
+        android:extractNativeLibs="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.Xgpt">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Not exported, no binding: existence-only service whose single job
+             is to hold foreground-service importance for the runtime child. -->
+        <service
+            android:name=".XgptRuntimeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="local loopback runtime server for the XGPT dashboard" />
+        </service>
+
+        <!-- Termux delivers the documented RUN_COMMAND result bundle here so
+             the dashboard can show the real setup transcript in-app. Not
+             exported: only this app's own PendingIntent tokens target it. -->
+        <receiver
+            android:name=".SetupResultReceiver"
+            android:exported="false" />
+
+        <!-- Optional always-on runtime only: guarded in code by the owner's
+             `always_on` preference and non-external runtime mode. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

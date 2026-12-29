@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="xgpt_background">#071018</color>
+    <color name="xgpt_primary">#10B981</color>
+    <color name="xgpt_on_primary">#04120C</color>
+    <!-- Text tones for the app-owned launch card (native, never web content). -->
+    <color name="xgpt_on_surface">#E6EDF3</color>
+    <color name="xgpt_muted">#8B98A5</color>
+</resources>

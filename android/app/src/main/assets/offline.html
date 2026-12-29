@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>XGPT — اتصال رانتایم</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, "Vazirmatn", "IRANSans", Tahoma, sans-serif;
+    background: #071018;
+    color: #e6edf3;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: min(520px, 100%);
+    background: #0c1a24;
+    border: 1px solid #16303f;
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  }
+  .mark {
+    width: 64px; height: 64px; margin: 0 auto 16px;
+    border-radius: 18px; background: #10B981;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 30px; color: #04120C;
+  }
+  h1 { font-size: 20px; margin: 0 0 10px; font-weight: 700; }
+  p  { font-size: 13px; line-height: 2; color: #9fb2bd; margin: 0 0 14px; }
+  code {
+    display: block; direction: ltr;
+    background: #071018; border: 1px solid #16303f;
+    border-radius: 12px; padding: 12px 14px;
+    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 14px; color: #A7F3D0; letter-spacing: .5px;
+    user-select: all; -webkit-user-select: all;
+  }
+  .row { display: flex; gap: 10px; margin-top: 16px; }
+  button {
+    flex: 1; font: inherit; font-size: 14px; font-weight: 600;
+    padding: 12px 16px; border-radius: 12px; cursor: pointer;
+  }
+  #start { background: #10B981; color: #04120C; border: 0; }
+  #retry, #copy, #grant {
+    background: transparent; color: #9fb2bd; border: 1px solid #16303f;
+  }
+  button:active { transform: scale(.98); }
+  .mode {
+    margin-top: 18px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid #16303f; background: #071018;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    text-align: right; font-size: 13px; color: #c7d5dd;
+  }
+  .mode small { display: block; color: #6f828d; font-size: 11px; line-height: 1.7; }
+  .switch { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .switch input { width: 18px; height: 18px; accent-color: #10B981; }
+  .status { margin-top: 16px; font-size: 12px; color: #9fb2bd; line-height: 1.9; }
+  .diag {
+    margin-top: 10px; font-size: 11px; color: #7f8f99;
+    direction: ltr; font-family: ui-monospace, Menlo, monospace;
+    word-break: break-all;
+  }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #F59E0B; margin-inline-end: 6px;
+  }
+  .dot.good { background: #10B981; box-shadow: 0 0 8px rgba(16,185,129,.6); }
+  .dot.bad { background: #F87171; }
+  .dot.busy { background: #F59E0B; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 16px; }
+  .chip {
+    font-size: 11px; line-height: 1.7; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid #16303f; background: #071018; color: #9fb2bd;
+    direction: rtl; white-space: nowrap;
+  }
+  .chip.good { border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.10); color: #A7F3D0; }
+  .chip.warn { border-color: rgba(245,158,11,.40); background: rgba(245,158,11,.10); color: #FDE68A; }
+  .chip.bad  { border-color: rgba(248,113,113,.40); background: rgba(248,113,113,.10); color: #FECACA; }
+  .chip.info { border-color: rgba(124,197,255,.35); background: rgba(124,197,255,.09); color: #BFE4FF; }
+  @media (prefers-reduced-motion: reduce) {
+    .dot.busy { animation: none; }
+    button:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">X</div>
+    <h1>رانتایم XGPT در دسترس نیست</h1>
+    <p>
+      این اپ فقط نمای داشبورد XGPT را از روی همین دستگاه نشان میدهد. رانتایم
+      داخل همین اپ وصل میشود؛ میتوانید از حالت معمولی (مجوز termux) یا اتصال
+      پیشرفتهٔ Shizuku استفاده کنید. در هر دو حالت فقط یک رانتایم canonical
+      روی 127.0.0.1:41813 وجود دارد.
+    </p>
+    <div class="mode">
+      <div>
+        اتصال پیشرفته (Shizuku / روت)
+        <small id="shizukuInfo">برای فعالسازی، Shizuku نصب و به XGPT اجازه داده شود.</small>
+      </div>
+      <label class="switch"><input id="advanced" type="checkbox" />پیشرفته</label>
+    </div>
+    <div class="row">
+      <button id="start" type="button">روشن کردن رانتایم</button>
+      <button id="retry" type="button">تلاش دوباره</button>
+    </div>
+    <div class="row"><button id="grant" type="button" hidden>اجازه Shizuku</button></div>
+    <code id="cmd">Xgpt dashboard --daemon --no-browser</code>
+    <div class="row"><button id="copy" type="button">کپی دستور</button></div>
+    <div class="status" aria-live="polite">
+      <span class="dot busy" id="dot"></span><span id="status">رانتایم روی 127.0.0.1:41813 پاسخ نداد.</span>
+    </div>
+    <div class="chips" aria-live="polite">
+      <span class="chip" id="chipRuntime">رانتایم: نامشخص</span>
+      <span class="chip" id="chipShizuku">Shizuku: در حال بررسی</span>
+      <span class="chip info" id="chipMode">حالت: معمولی</span>
+      <span class="chip" id="chipTime">آخرین بررسی: —</span>
+    </div>
+    <div class="diag" id="diag"></div>
+  </div>
+
+<script>
+  var RUNTIME = "http://127.0.0.1:41813/";
+  var statusEl = document.getElementById("status");
+  var diagEl = document.getElementById("diag");
+  var advancedEl = document.getElementById("advanced");
+  var grantEl = document.getElementById("grant");
+  var shizukuInfo = document.getElementById("shizukuInfo");
+  var bridge = window.XgptRuntime;
+  var EMBEDDED = false;
+  var MANUAL = "اجازهٔ لازم را تأیید کنید، سپس دوباره بزنید.";
+
+  var STATE_TEXT = {
+    CHECKING: "در حال بررسی رانتایم…",
+    PROVISIONING: "آماده‌سازی رانتایم داخلی XGPT برای اولین اجرا…",
+    STOPPED: "رانتایم خاموش است.",
+    STARTING: "در حال روشن کردن رانتایم…",
+    LIVE: "رانتایم متصل است.",
+    DENIED: MANUAL,
+    UNAVAILABLE: "اتصال ممکن نشد."
+  };
+  var SHIZUKU_TEXT = {
+    available: "Shizuku نصب است؛ وضعیت مجوز و حالت سرور از داخل کپسول تأیید نمیشود. اجازه را به Termux بدهید.",
+    "not-installed": "Shizuku نصب نیست؛ حالت معمولی را استفاده کنید.",
+    unknown: "در حال بررسی Shizuku…"
+  };
+  var ADB_HINT = "اگر Shizuku در حالت ADB است، shell نمیتواند به /data/data/com.termux دسترسی پیدا کند؛ سرور روت یا حالت معمولی را بزنید.";
+
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var desc = params.get("desc");
+  var reason = params.get("reason");
+  var detail = params.get("detail");
+  if (code) {
+    diagEl.textContent = "WebView error " + code + (desc ? " · " + desc : "");
+  } else if (reason) {
+    diagEl.textContent = reason + (detail ? ": " + detail : "");
+  }
+
+  var el = function (id) { return document.getElementById(id); };
+  var chipRuntime = el("chipRuntime");
+  var chipShizuku = el("chipShizuku");
+  var chipMode = el("chipMode");
+  var chipTime = el("chipTime");
+  var dotEl = el("dot");
+  var clock = function (ms) {
+    if (!ms || Number(ms) <= 0) return "—";
+    try {
+      return new Date(Number(ms)).toLocaleTimeString("fa-IR", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    } catch (e) { return new Date(Number(ms)).toISOString().slice(11, 19); }
+  };
+
+  function stateParts() {
+    if (!bridge || !bridge.state) {
+      return ["STOPPED", "", "unknown", "standard", "0", "0", ""];
+    }
+    var raw = bridge.state();
+    if (raw === null || raw === undefined) {
+      return ["STOPPED", "", "unknown", "standard", "0", "0", ""];
+    }
+    var parts = String(raw).split("|");
+    while (parts.length < 7) parts.push("");
+    return parts;
+  }
+
+  function setChip(node, text, tone) {
+    node.textContent = text;
+    node.className = "chip" + (tone ? " " + tone : "");
+  }
+
+  function refresh() {
+    var parts = stateParts();
+    var state = parts[0] || "STOPPED";
+    var info = parts[1] || "";
+    var shizuku = parts[2] || "unknown";
+    var mode = parts[3] || "standard";
+    var checkedAt = parts[4] || "0";
+    var advancedAt = parts[5] || "0";
+    EMBEDDED = (parts[6] || "") === "embedded";
+    var live = state === "LIVE";
+    var busy = state === "CHECKING" || state === "STARTING";
+    dotEl.className = "dot " + (live ? "good" : busy ? "busy" : "bad");
+
+    // When the runtime is live the offline card is obsolete: switch the
+    // heading and hide the Termux start/copy controls instead of showing
+    // an "turn on" action for an already-running runtime.
+    var heading = document.querySelector("h1");
+    if (heading) heading.textContent = live
+      ? "رانتایم XGPT متصل"
+      : busy
+        ? "در حال اتصال به رانت‌ایم…"
+        : "رانتایم XGPT در دسترس نیست";
+    var startBtn = document.getElementById("start");
+    var retryBtn = document.getElementById("retry");
+    var copyBtn = document.getElementById("copy");
+    if (startBtn) startBtn.style.display = live ? "none" : "";
+    if (retryBtn) retryBtn.style.display = live ? "none" : "";
+    if (copyBtn) copyBtn.style.display = live ? "none" : "";
+
+    var message = (STATE_TEXT[state] || state) +
+      (info && !live ? " " + info.slice(0, 130) : "") +
+      " · " + (mode === "advanced" ? "پیشرفته" : "معمولی");
+    if (state === "UNAVAILABLE" && mode === "advanced" && Number(advancedAt) > 0) {
+      message += " · " + ADB_HINT;
+    }
+    statusEl.textContent = message;
+
+    setChip(chipRuntime, "رانتایم: " + (live ? "متصل" : busy ? "در حال بررسی" : "خاموش"),
+      live ? "good" : busy ? "warn" : "bad");
+    setChip(chipShizuku, "Shizuku: " +
+      (shizuku === "available" ? "نصب است" : shizuku === "not-installed" ? "نصب نیست" : "نامشخص"),
+      shizuku === "available" ? "good" : shizuku === "not-installed" ? "bad" : "warn");
+    setChip(chipMode, "حالت: " + (EMBEDDED ? "رانتایم داخلی" : mode === "advanced" ? "پیشرفته" : "معمولی"), "info");
+    // The embedded runtime has no Termux dependency: hide its remediation UI
+    // instead of asking the user for a command that is not used at all.
+    var termuxOnly = document.querySelectorAll(".mode, #cmd, #copy, #grant");
+    for (var i = 0; i < termuxOnly.length; i++) {
+      termuxOnly[i].style.display = EMBEDDED ? "none" : "";
+    }
+    chipTime.textContent = "آخرین بررسی: " + clock(checkedAt);
+    shizukuInfo.textContent = SHIZUKU_TEXT[shizuku] || shizuku;
+    // The runtime answering is the whole condition for leaving this card.
+    // Without this, a slow first probe could leave the owner parked on the
+    // provisioning screen while the real dashboard was already healthy.
+    if (live && !following) {
+      following = true;
+      go();
+    }
+    // The advanced strategy needs Shizuku; without it the toggle would
+    // only produce a dead-end permission request.
+    advancedEl.disabled = (shizuku !== "available" && !EMBEDDED);
+    // The shortcut is needed exactly when Shizuku is installed; hiding it in
+    // advanced-only mode prevented recovery after a permission change.
+    grantEl.hidden = shizuku !== "available";
+  }
+
+  function probeShizuku() {
+    if (!bridge || !bridge.shizukuSnapshot) return;
+    var parts = String(bridge.shizukuSnapshot()).split("|");
+    setChip(chipShizuku, "Shizuku: " +
+      (parts[0] === "available" ? "نصب است" : parts[0] === "not-installed" ? "نصب نیست" : "نامشخص"),
+      parts[0] === "available" ? "good" : parts[0] === "not-installed" ? "bad" : "warn");
+    chipTime.textContent = "آخرین بررسی: " + clock(parts[1]);
+    shizukuInfo.textContent = SHIZUKU_TEXT[parts[0]] || SHIZUKU_TEXT.unknown;
+    grantEl.hidden = parts[0] !== "available";
+    advancedEl.disabled = (parts[0] !== "available" && !EMBEDDED);
+  }
+
+  var following = false;
+  function go() {
+    statusEl.textContent = "در حال اتصال دوباره…";
+    if (bridge && bridge.reload) bridge.reload();
+    else window.location.replace(RUNTIME);
+  }
+
+  function startRuntime() {
+    if (!bridge || !bridge.start) {
+      statusEl.textContent = "این نسخهٔ اپ پل اتصال رانتایم را ندارد.";
+      return;
+    }
+    if (!EMBEDDED && bridge.installed && bridge.installed() !== "yes") {
+      statusEl.textContent = "Termux نصب نیست؛ دستور را کپی و در Termux اجرا کنید.";
+      return;
+    }
+    var result = bridge.start();
+    if (result === "requested" || result === "starting") {
+      statusEl.textContent = "روشن کردن رانتایم آغاز شد؛ منتظر پاسخ 127.0.0.1…";
+    } else if (result === "permission") {
+      statusEl.textContent = MANUAL;
+      refresh();
+    } else {
+      statusEl.textContent = "روشن کردن خودکار ممکن نشد (" + result + ")؛ دستور را کپی کنید.";
+    }
+  }
+
+  advancedEl.checked = !!(bridge && bridge.advanced && bridge.advanced());
+  advancedEl.addEventListener("change", function () {
+    if (bridge && bridge.setAdvanced) bridge.setAdvanced(advancedEl.checked);
+    refresh();
+  });
+  grantEl.addEventListener("click", function () {
+    if (!bridge || !bridge.grantShizuku) return;
+    var result = bridge.grantShizuku();
+    statusEl.textContent = result === "opened"
+      ? "Shizuku باز شد؛ اجازهٔ روت/ADB را به Termux بدهید، سپس برگردید و دوباره تلاش کنید."
+      : "Shizuku در دسترس نیست (" + result + ").";
+    probeShizuku();
+  });
+  document.getElementById("start").addEventListener("click", startRuntime);
+  document.getElementById("retry").addEventListener("click", go);
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = document.getElementById("cmd").textContent;
+    var done = function () { statusEl.textContent = "دستور کپی شد."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  refresh();
+  probeShizuku();
+  setInterval(refresh, 1000);
+  setInterval(probeShizuku, 5000);
+</script>
+</body>
+</html>

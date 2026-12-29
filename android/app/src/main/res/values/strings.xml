@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The offline card lives in assets/offline.html (self-contained Persian
+         page), so only the launcher label and the app-owned launch surface are
+         declared here. -->
+    <string name="app_name">XGPT OS</string>
+
+    <!-- Native launch card. Drawn by the app itself, so these strings exist in
+         every build regardless of the web bundle. -->
+    <string name="boot_title">XGPT OS</string>
+    <string name="boot_preparing">در حال آماده‌سازی هسته…</string>
+    <string name="boot_owner_auto">هسته: ترموکس؛ اگر نبود، هستهٔ همراه اپ</string>
+    <string name="boot_owner_bundled">هسته: همراه اپ — مستقل از ترموکس</string>
+    <string name="boot_owner_bundled_missing">هستهٔ همراه در این بیلد نیست</string>
+    <string name="boot_owner_external">هسته: ترموکس (۱۲۷.۰.۰.۱:۴۱۸۱۳)</string>
+
+    <!-- Owner choice for runtime ownership (xgpt://settings/runtime). -->
+    <string name="runtime_mode_title">هستهٔ اجرا</string>
+    <string name="runtime_mode_choose">تغییر هستهٔ اجرا</string>
+    <string name="runtime_mode_auto">خودکار: ترموکس، سپس هستهٔ همراه اپ</string>
+    <string name="runtime_mode_bundled">فقط هستهٔ همراه اپ (مستقل)</string>
+    <string name="runtime_mode_external">فقط هستهٔ ترموکس</string>
+    <string name="runtime_mode_bundled_warning">هستهٔ همراه اپ پایگاه‌دادهٔ جدا دارد؛ دادهٔ محلی ترموکس به آن منتقل نمی‌شود.</string>
+</resources>
