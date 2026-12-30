@@ -103,6 +103,16 @@ class PreflightTests(unittest.TestCase):
             "git", "disk_space", "workspace", "existing_installs",
         }
         self.assertEqual({c["id"] for c in report["checks"]}, expected_ids)
+        self.assertEqual(
+            report["observed"],
+            {"arch": "aarch64", "os_id": "debian", "os_version_id": "13"},
+        )
+
+    def test_observed_block_reports_the_real_host_even_when_blocked(self) -> None:
+        report_path = self.root / "observed.json"
+        result = self._run("--json", str(report_path), XGPT_PREFLIGHT_ARCH="x86_64")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self._report(report_path)["observed"]["arch"], "x86_64")
 
     # ------------------------------------------------------------- blockers
     def test_root_is_refused_with_exit_code_two(self) -> None:

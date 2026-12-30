@@ -242,6 +242,8 @@ if [[ -n "$JSON_PATH" ]]; then
     printf '  "warnings": %d,\n' "$WARNS"
     printf '  "target": {"arch": "%s", "os": "%s %s", "node_min": "%d.%d", "python_min": "3.%d"},\n' \
       "$EXPECTED_ARCH" "$EXPECTED_OS_ID" "$EXPECTED_OS_MAJOR" "$MIN_NODE_MAJOR" "$MIN_NODE_MINOR" "$MIN_PY_MINOR"
+    printf '  "observed": {"arch": "%s", "os_id": "%s", "os_version_id": "%s"},\n' \
+      "$(json_escape "$ARCH")" "$(json_escape "$OS_ID")" "$(json_escape "$OS_VERSION_ID")"
     printf '  "checks": [\n'
     total=${#CHECKS[@]}; n=0
     for record in "${CHECKS[@]}"; do
