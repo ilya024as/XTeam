@@ -15,12 +15,19 @@ def test_repository_root_exposes_only_approved_project_entries() -> None:
     # `android` is the standalone capsule (com.xgpt.os) — a first-class
     # deliverable with its own toolchain, so it sits beside Core rather than
     # inside the Python package.
+    # `docs`, `scripts` and `tests` were approved by the XGPT OS foundation
+    # milestone: root-level read-only installer gates (scripts/bootstrap/),
+    # repository-level audit and architecture docs (docs/), and device-side
+    # and root-script tests (tests/). Backend tests stay in Core/tests/.
     assert visible_entries == {
         "request.py",
         "Installer.py",
         "Core",
         "AGENTS.md",
         "android",
+        "docs",
+        "scripts",
+        "tests",
     }
     assert (REPOSITORY_ROOT / "Core").is_dir()
     assert (REPOSITORY_ROOT / "request.py").is_file()
